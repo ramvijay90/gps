@@ -1406,11 +1406,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
                 const data = await res.json();
                 if (data.success) {
+                    const invalidNote = data.invalidCoordsCount > 0
+                        ? ` <span style="color:#fbbf24;">(+ ${data.invalidCoordsCount} invalid 0,0 coords will be cleaned)</span>`
+                        : '';
                     syncPreviewBox.innerHTML = `
                         <div style="color: #4ade80; font-weight: bold; margin-bottom: 4px;">✅ Telemetry Status for ${data.vehicleName || imei} (${syncDateStr}):</div>
                         <div>📱 <b>Mobile App (igps.io):</b> ${data.appPoints} packets, Report KM: <b>${data.appReportKm || 'N/A'}</b>, Playback KM: <b>${data.appPlaybackKm || 'N/A'}</b></div>
                         <div>💻 <b>Web Panel (dev.igps.io):</b> ${data.devPoints} packets, Report KM: <b>${data.devReportKm || 'N/A'}</b>, Playback KM: <b>${data.devPlaybackKm || 'N/A'}</b></div>
-                        <div style="margin-top: 4px; color: ${data.gapsCount > 0 ? '#fbbf24' : '#4ade80'};">⚠️ <b>GPS Drop Jumps (>300m):</b> ${data.gapsCount} detected. ${data.gapsCount > 0 ? 'Will be auto-bridged during sync!' : 'No gaps.'}</div>
+                        <div style="margin-top: 4px; color: ${(data.gapsCount > 0 || data.invalidCoordsCount > 0) ? '#fbbf24' : '#4ade80'};">⚠️ <b>GPS Drop Jumps (>300m):</b> ${data.gapsCount} detected.${invalidNote} ${(data.gapsCount > 0 || data.invalidCoordsCount > 0) ? 'Will be auto-repaired during sync!' : 'No gaps.'}</div>
                     `;
                 } else {
                     syncPreviewBox.innerHTML = `<span style="color: #ef4444;">Preview failed: ${data.message}</span>`;
